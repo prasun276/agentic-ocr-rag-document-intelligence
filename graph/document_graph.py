@@ -36,7 +36,16 @@ def build_graph():
         }
     )
 
-    graph.add_edge("retry_ocr", "confidence")
+    # The retry scores its own output, so route on it directly
+    graph.add_conditional_edges(
+        "retry_ocr",
+        route_after_confidence,
+        {
+            "retrieval": "retrieval",
+            "retry_ocr": "retry_ocr",
+            "stop": "stop",
+        }
+    )
     graph.add_edge("retrieval", "answer")
     graph.add_edge("answer", "validate")
 

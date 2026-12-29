@@ -1,29 +1,34 @@
-from agents.tools import preprocessing_tool
-from ocr.basic_ocr import extract_text
+from PIL import Image
+import pytesseract
+from ocr.confidence import ocr_with_confidence, confidence_decision
+from ocr.preprocessed_ocr import preprocess_image, upscale_image
 from utils.logger import logger
+
+# One strategy per retry, tried in order
+STRATEGIES = [
+    ("adaptive_threshold", preprocess_image),
+    ("upscale", upscale_image),
+]
 
 def retry_strategy_agent(state):
     """
-    Decide how to retry OCR based on retry count.
+    Re-run OCR on an enhanced copy of the image and score that result.
     """
 
-    retries = state["retry_count"]
-    path = state["input_path"]
-
-    # First retry → try preprocessing
-    if retries == 0:
-        text = preprocessing_tool(path)
-        state["raw_text"] = text
-        state["retry_reason"] = "used_preprocessing"
-        return state
-
-    # Second retry → plain OCR again
-    text = extract_text(path)
-    state["raw_text"] = text
-    state["retry_reason"] = "plain_ocr_retry"
+    name, enhance = STRATEGIES[state["retry_count"]]
+    image = Image.fromarray(enhance(state["input_path"]))
+    result = ocr_with_confidence(image)
+    decision = confidence_decision(result)
 
     logger.info(
-    f"Retry {state['retry_count']} using {state['retry_reason']}"
+        f"Retry {state['retry_count'] + 1} ({name}): "
+        f"confidence={result['avg_confidence']}, decision={decision}"
     )
 
-    return state
+    return {
+        # image_to_string keeps line breaks, which the chunker relies on
+        "raw_text": pytesseract.image_to_string(image).strip(),
+        "confidence": result["avg_confidence"],
+        "decision": decision,
+        "retry_count": state["retry_count"] + 1,
+    }

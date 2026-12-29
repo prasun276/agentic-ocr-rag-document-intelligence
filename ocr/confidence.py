@@ -3,8 +3,10 @@ from pytesseract import Output
 from PIL import Image
 
 
-def ocr_with_confidence(image_path: str):
-    image = Image.open(image_path)
+def ocr_with_confidence(image):
+    """Accepts an image path or an already loaded PIL image."""
+    if isinstance(image, str):
+        image = Image.open(image)
     data = pytesseract.image_to_data(image, output_type=Output.DICT)
 
     words,confidences = [],[]
@@ -29,7 +31,7 @@ def confidence_decision(result, threshold=60):
     if result["word_count"] == 0:
         return "FAIL_EMPTY"
     if result["avg_confidence"] < threshold:
-        return "FAIL_LOW_CONF"
+        return "LOW_CONFIDENCE"
     else:
         return "SUCCESS"
     

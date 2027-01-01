@@ -18,6 +18,9 @@ class ChunkerTests(unittest.TestCase):
     def test_empty_text_has_no_chunks(self):
         self.assertEqual(chunk_text("\n  \n"), [])
 
+    def test_long_first_paragraph_adds_no_empty_chunk(self):
+        self.assertEqual(chunk_text("a" * 20, max_chars=15), ["a" * 20])
+
     def test_short_paragraphs_share_a_chunk(self):
         self.assertEqual(chunk_text("one\ntwo"), ["one two"])
 

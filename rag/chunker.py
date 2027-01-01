@@ -9,7 +9,7 @@ def chunk_text(text: str, max_chars: int = 800, overlap: int = 100):
 
     for para in paragraphs:
         # If adding paragraph exceeds size, finalize chunk
-        if len(current_chunk) + len(para)  > max_chars:
+        if current_chunk and len(current_chunk) + len(para) > max_chars:
             chunks.append(current_chunk.strip())
 
             # overlap from end of previous chunk

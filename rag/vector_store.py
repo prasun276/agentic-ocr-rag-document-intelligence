@@ -13,5 +13,5 @@ class VectorStore:
 
     def search(self, query_embedding: list[float], k: int = 3) -> list[str]:
         query_vector = np.array([query_embedding]).astype("float32")
-        _, indices = self.index.search(query_vector, k)
+        _, indices = self.index.search(query_vector, min(k, len(self.texts)))
         return [self.texts[i] for i in indices[0]]

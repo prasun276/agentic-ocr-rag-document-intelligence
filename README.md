@@ -121,6 +121,16 @@ All Python dependencies are listed in `requirements.txt` and will be automatical
    streamlit run app.py
    ```
 
+## 🧪 Running Tests
+
+After installing the Python dependencies, run from the repository root:
+
+```bash
+python -m unittest discover -s tests
+```
+
+No OpenAI API key is needed: model and OCR calls are replaced or not used.
+
 ## 📖 Usage
 
 1. **Upload a document**: Click "Upload document" and select an image or PDF file
